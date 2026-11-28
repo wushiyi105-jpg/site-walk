@@ -2,6 +2,7 @@
 
 PRODUCT = {
   "name": "Site Walk",
+  "scope": "local",
   "slug": "site-walk",
   "pkg": "site_walk",
   "cn": "现场巡检",
