@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}页面不存在 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell" style="max-width:720px">
+  <section class="pagehead">
+    <span class="rule">404 · 找不到这条记录</span>
+    <h1>这张现场单不在当前项目里。</h1>
+    <p class="lede">可能已删除、编号写错，或来自另一个巡检项目。</p>
+    {% if missing %}<p class="notice warn">未找到：{{ missing }}</p>{% endif %}
+  </section>
+  <div class="card">
+    <a class="btn" href="/app">回到今日巡检</a>
+    <a class="btn ghost" href="/app/items">打开问题台账</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}{{ item.id }} · {{ item.title }}{% endblock %}
+{% block body %}
+<main class="shell">
+  <a class="back" href="/app/items">← 问题台账</a>
+  {% if ok %}<p class="notice ok">{{ ok }}</p>{% endif %}
+  {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+
+  <section class="item-head">
+    <div>
+      <div class="kicker">{{ item.id }} · {{ item.area_label }} · {{ item.category_label }}</div>
+      <h1 class="item-title">{{ item.title }}</h1>
+      <div class="item-sub">
+        <span class="status-pill {{ item.status }}">{{ item.status_label }}</span>
+        <span class="severity {{ item.severity }}">{{ item.severity_label }}风险</span>
+        <span class="chip">{{ item.owner }}</span>
+        <span class="chip">{{ item.location_note or '位置未填写' }}</span>
+      </div>
+    </div>
+    <div class="detail-actions">
+      <a class="btn small ghost" href="/app/items/{{ item.id }}.csv">导出 CSV</a>
+      <a class="btn small ghost" href="/app/items/{{ item.id }}.md">导出 Markdown</a>
+      <a class="btn small ghost" href="javascript:window.print()">打印本页</a>
+    </div>
+  </section>
+
+  <div class="item-layout">
+    <section>
+      <div class="evidence-grid">
+        <article class="evidence-card">
+          <header><b>修前现场</b><span>{{ item.before_asset.source if item.before_asset else '未上传' }}</span></header>
+          <div class="photo-box">
+            {% if item.before_url %}
+            <a href="{{ item.before_url }}" target="_blank" rel="noreferrer"><img src="{{ item.thumb_before_url }}" alt="{{ item.title }}修前照片"></a>
+            {% else %}<div class="no-photo">还没有修前照片</div>{% endif %}
+          </div>
+          <footer>{% if item.before_asset %}{{ item.before_asset.width }}×{{ item.before_asset.height }} · {{ (item.before_asset.byte_size / 1024)|round|int }} KB{% else %}可回到现场补拍{% endif %}<span>{{ item.created_at.strftime('%m-%d %H:%M') }}</span></footer>
+        </article>
+        <article class="evidence-card">
+          <header><b>修后现场</b><span>{{ item.after_asset.source if item.after_asset else '待提交' }}</span></header>
+          <div class="photo-box">
+            {% if item.after_url %}
+            <a href="{{ item.after_url }}" target="_blank" rel="noreferrer"><img src="{{ item.thumb_after_url }}" alt="{{ item.title }}修后照片"></a>
+            {% else %}<div class="no-photo">待提交修后照片</div>{% endif %}
+          </div>
+          <footer>{% if item.after_asset %}{{ item.after_asset.width }}×{{ item.after_asset.height }} · {{ (item.after_asset.byte_size / 1024)|round|int }} KB{% else %}复验前必须补齐{% endif %}<span>{{ item.updated_at.strftime('%m-%d %H:%M') }}</span></footer>
+        </article>
+      </div>
+
+      {% if item.last_event and item.last_event.result == 'fail' %}
+      <div class="reject-note">
+        <b>上次复验退回 · {{ item.last_event.created_at.strftime('%m-%d %H:%M') }}</b>
+        {{ item.last_event.note }}
+      </div>
+      {% endif %}
+
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head"><h2>现场说明</h2><span class="chip">{{ item.category_label }}</span></div>
+        <p style="font-size:13px;margin:0 0 8px">{{ item.description }}</p>
+        <dl class="kv" style="margin-top:10px">
+          <div><dt>位置</dt><dd>{{ item.location_note or '位置待确认' }}</dd></div>
+          <div><dt>责任人</dt><dd>{{ item.owner }}</dd></div>
+          <div><dt>等级</dt><dd>{{ item.severity_label }} · {{ item.status_label }}</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel" style="margin-top:14px">
+        <div class="panel-head"><h2>修前 / 修后记录</h2><span class="chip">{{ item.events|length }} 条</span></div>
+        {% if item.events %}
+        <div class="timeline">
+          {% for event in item.events %}
+          <div class="timeline-item {{ event.tone }}">
+            <b>{{ event.label }} · {{ event.inspector }}</b>
+            <span>{{ event.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+            <p>{{ event.note }}</p>
+            {% if event.evidence_url %}<a class="link" href="{{ event.evidence_url }}" target="_blank" rel="noreferrer">打开这条证据 →</a>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}<p class="small muted">还没有修后提交或复验记录。</p>{% endif %}
+      </section>
+    </section>
+
+    <aside>
+      {% if not item.location_id %}
+      <section class="action-card" id="locate">
+        <h2>先补全位置</h2>
+        <p>这条问题来自电话口述，区域未确认。补到区域后，原记录和修前照片不变。</p>
+        <form method="post" action="/app/items/{{ item.id }}/location">
+          <input type="hidden" name="base_revision" value="{{ item.revision }}">
+          <label>区域
+            <select name="location_id" required>
+              <option value="">选择区域</option>
+              {% for area in locations %}<option value="{{ area.id }}">{{ area.code }} · {{ area.name }}（{{ area.floor }}）</option>{% endfor %}
+            </select>
+          </label>
+          <label>定位说明
+            <input class="input" name="note" maxlength="160" value="{{ item.location_note }}" required>
+          </label>
+          <button class="btn dark" type="submit">确认位置</button>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if item.status in ['open', 'rejected', 'fixed'] %}
+      <section class="action-card">
+        <div class="panel-head"><h2>{{ '重新提交修后证据' if item.status == 'rejected' else ('更新修后证据' if item.status == 'fixed' else '提交修后证据') }}</h2><span class="status-pill {{ item.status }}">{{ item.status_label }}</span></div>
+        <p>照片会与这条问题绑定；复验通过前不会关闭。{% if item.status == 'fixed' %}当前已待复验，仍可替换修后照片。{% endif %}</p>
+        <form method="post" action="/app/items/{{ item.id }}/fix" enctype="multipart/form-data">
+          <input type="hidden" name="base_revision" value="{{ item.revision }}">
+          <label>修后照片
+            <input type="file" name="after_photo" accept="image/jpeg,image/png,image/webp" data-photo-preview="#after-preview" required>
+          </label>
+          <img class="preview" id="after-preview" alt="修后照片预览">
+          <label>这次修了什么
+            <textarea name="note" rows="3" maxlength="300" placeholder="例：拆合页、清尘、补润滑，复测闭合声消失。" required></textarea>
+          </label>
+          <button class="btn" type="submit">保存修后证据</button>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if item.status == 'fixed' %}
+      <section class="action-card">
+        <h2>登记复验</h2>
+        <p>复验只针对当前问题的修后照片。通过则闭环，退回则继续留在现场。</p>
+        <form method="post" action="/app/items/{{ item.id }}/inspect" enctype="multipart/form-data">
+          <input type="hidden" name="base_revision" value="{{ item.revision }}">
+          <div class="decision-row">
+            <label class="decision-option"><input type="radio" name="result" value="pass" checked> 通过并闭环</label>
+            <label class="decision-option"><input type="radio" name="result" value="fail"> 退回整改</label>
+          </div>
+          <label>复验说明
+            <textarea name="note" rows="3" maxlength="300" placeholder="通过写实测结果；退回必须写不合格原因。" required></textarea>
+          </label>
+          <label>复验证据（可选）
+            <input type="file" name="evidence_photo" accept="image/jpeg,image/png,image/webp" data-photo-preview="#inspect-preview">
+          </label>
+          <img class="preview" id="inspect-preview" alt="复验证据预览">
+          <button class="btn dark" type="submit">保存复验结论</button>
+        </form>
+      </section>
+      {% endif %}
+
+      {% if item.status == 'closed' %}
+      <section class="action-card">
+        <h2>已闭环</h2>
+        <p>这条问题已通过复验并锁定。修前、修后照片和复验记录都可回看；不再接受新的提交。</p>
+        <a class="btn ghost" href="/app/report">回到未结问题单</a>
+      </section>
+      {% endif %}
+
+      <section class="panel" style="margin-top:14px">
+        <div class="panel-head"><h2>证据元数据</h2></div>
+        <dl class="kv">
+          <div><dt>记录修订</dt><dd>#{{ item.revision }}</dd></div>
+          <div><dt>最后变化</dt><dd>{{ item.updated_at.strftime('%Y-%m-%d %H:%M') }}</dd></div>
+          <div><dt>照片来源</dt><dd>{{ '上传原图' if item.before_asset and item.before_asset.source == 'upload' else '合成样例' }}</dd></div>
+          <div><dt>原图校验</dt><dd>{{ item.before_asset.sha256[:12] ~ '…' if item.before_asset else '无' }}</dd></div>
+        </dl>
+        <p class="small muted">所有写入走同一事务；旧页面提交会返回 409，不会静默覆盖别人的复验。</p>
+      </section>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/app.js"></script>{% endblock %}

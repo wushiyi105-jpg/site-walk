@@ -10,10 +10,12 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked
       - run: uv run ruff check .
-      - name: pytest with JUnit
+      - run: uv run ruff format --check .
+      - name: pytest with coverage and JUnit
         run: |
           set -o pipefail
-          uv run pytest -q --junitxml=pytest.xml 2>&1 | tee pytest.log
+          uv run pytest -q --junitxml=pytest.xml \
+            --cov=site_walk --cov-report=term-missing --cov-fail-under=75 2>&1 | tee pytest.log
       - name: Test counts
         if: always()
         run: |
@@ -45,4 +47,36 @@ jobs:
           path: |
             pytest.xml
             pytest.log
-      - run: uv run alembic upgrade head
+      - name: Upgrade empty database
+        run: |
+          mkdir -p data
+          uv run alembic upgrade head
+      - name: Upgrade a v0.1.1 database without losing old rows
+        run: |
+          python - <<'PY'
+          import sqlite3
+          conn = sqlite3.connect('legacy.db')
+          conn.execute('CREATE TABLE records (id TEXT PRIMARY KEY, kind TEXT, status TEXT)')
+          conn.execute("INSERT INTO records VALUES ('old-1', 'reconcile', 'done')")
+          conn.commit()
+          conn.close()
+          PY
+          SITE_WALK_DB=legacy.db uv run alembic upgrade head
+          SITE_WALK_DB=legacy.db uv run python - <<'PY'
+          import sqlite3
+          conn = sqlite3.connect('legacy.db')
+          tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          assert {'records', 'walks', 'punch_items', 'inspection_events', 'media_assets'} <= tables, tables
+          assert conn.execute("SELECT id FROM records").fetchone()[0] == 'old-1'
+          print('legacy rows preserved; new tables present')
+          conn.close()
+          PY
+      - name: CLI smoke
+        run: uv run python -m site_walk demo
+      - name: Collect evidence files
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-walk-evidence
+          path: |
+            assets/shots/*.png
+            assets/examples/*

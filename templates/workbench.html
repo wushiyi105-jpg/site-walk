@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}今日巡检 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell">
+  {% if ok %}<p class="notice ok">{{ ok }}</p>{% endif %}
+  {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+  <section class="board-head">
+    <div>
+      <span class="rule">今日巡检 · {{ snapshot.walk.scheduled_on }}</span>
+      <h1>{{ snapshot.walk.name }}</h1>
+      <p class="board-sub">{{ snapshot.walk.site }} · 按区域看未结问题；修后证据与复验结论落在同一条记录。</p>
+    </div>
+    <div class="cta-row">
+      <a class="btn" href="/app/items/new">＋ 登记现场问题</a>
+      <a class="btn ghost" href="/app/report">未结问题单</a>
+    </div>
+  </section>
+
+  <section class="summary-strip" aria-label="巡检汇总">
+    <div class="summary-lead"><span>当前巡检</span><b>{{ snapshot.walk.site }}</b><small>最近更新 {{ snapshot.walk.updated_at.strftime('%m-%d %H:%M') }}</small></div>
+    <div class="metric bad"><span>未结</span><b>{{ snapshot.summary.unresolved }}</b></div>
+    <div class="metric"><span>已登记</span><b>{{ snapshot.summary.total }}</b></div>
+    <div class="metric good"><span>已闭环</span><b>{{ snapshot.summary.closed }}</b></div>
+    <div class="metric"><span>位置待确认</span><b>{{ snapshot.summary.unlocated }}</b></div>
+  </section>
+
+  <div class="board-grid">
+    <section>
+      <div class="board-head" style="margin-bottom:10px">
+        <div><span class="eyebrow">按区域复验</span><h2 class="section-title" style="font-size:24px;margin:2px 0">每个区域的问题和最后动作</h2></div>
+        <span class="chip orange">先看退回项</span>
+      </div>
+      <div class="area-grid">
+        {% for card in snapshot.cards %}
+        <article class="area-card">
+          <div class="area-top">
+            <div>
+              <span class="area-sub">{{ card.floor }} · 区域 {{ card.code }}</span>
+              <h3 class="area-title">{{ card.name }}</h3>
+            </div>
+            <span class="area-code">{{ card.code }}</span>
+          </div>
+          <div class="area-count"><b>{{ card.counts.unresolved }}</b><span>项未结 / 共 {{ card.counts.total }} 项</span></div>
+          <div class="progress"><i style="width:{{ (card.counts.unresolved / (card.counts.total or 1) * 100)|round|int }}%"></i></div>
+          {% for item in card.unresolved_items %}
+            <a class="issue-mini" href="/app/items/{{ item.id }}">
+              <span class="mini-title">{{ item.title }}</span>
+              <span class="mini-meta"><span class="severity {{ item.severity }}">{{ item.severity_label }}</span><span>{{ item.owner }}</span><span class="status-pill {{ item.status }}">{{ item.status_label }}</span></span>
+            </a>
+          {% else %}
+            <p class="small muted" style="margin:0">这个区域没有未结问题。</p>
+          {% endfor %}
+          <div class="cta-row" style="margin-top:auto;padding-top:12px">
+            <a class="link" href="/app/areas/{{ card.id }}">打开 {{ card.code }} 区 →</a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+
+      {% if snapshot.unlocated %}
+      <section class="unlocated-card">
+        <span class="flag">位置待确认 · {{ snapshot.unlocated|length }}</span>
+        {% for item in snapshot.unlocated %}
+        <h3>{{ item.id }} · {{ item.title }}</h3>
+        <p>{{ item.location_note }} · {{ item.owner }} 负责</p>
+        <a class="btn small ghost" href="/app/items/{{ item.id }}">补全位置并复验 →</a>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </section>
+
+    <aside class="side-panel">
+      <section class="panel">
+        <div class="panel-head"><h2>最近复验</h2><a class="link" href="/app/items">全部 →</a></div>
+        {% for event in snapshot.recent %}
+        <a class="recent-event" href="{{ event.item_url }}">
+          <span class="dot {{ event.tone }}"></span>
+          <span><b>{{ event.title }}</b><span>{{ event.label }} · {{ event.created_at.strftime('%m-%d %H:%M') }} · {{ event.inspector }}</span></span>
+        </a>
+        {% else %}
+        <p class="small muted">还没有复验记录。</p>
+        {% endfor %}
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>现场入口</h2></div>
+        <p class="small muted">手机现场从「登记现场问题」开始，拍修前照片；修完回同一条记录提交修后证据。</p>
+        <div class="cta-row">
+          <a class="btn small" href="/app/items/new">登记</a>
+          <a class="btn small ghost" href="/app/export/unresolved.csv">导出未结</a>
+        </div>
+      </section>
+    </aside>
+  </div>
+</main>
+{% endblock %}

@@ -1,5 +1,19 @@
 # 变更记录
 
+## 0.1.3 · 2026-11-30
+
+- 产品从「采购现场对账」重构为「现场巡检问题台」：一次巡检、三个区域、六条问题、修前/修后照片与复验退回。
+- 新数据库模型：`walks`、`locations`、`punch_items`、`inspection_events`、`media_assets`、`assistant_drafts`；旧的 `records` 表保留，`0001` 幂等建表，`0002` 增量升级。
+- 新增区域工作台、问题台账、区域详情、登记表单、问题详情、一页未结问题单，以及单条 CSV/Markdown 和全部未结 CSV/Markdown 导出。
+- 照片处理：Pillow 校验、EXIF 校正、最长边 1600px、720×540 缩略图、SHA-256，受控文件名与缩略图路由；样例照片由 `ensure_sample_thumbs()` 生成缩略图。
+- 领域规则：`open/rejected/fixed` 可提交修后证据；`closed` 锁定；`fixed` 才能复验；`pass` 闭环；`fail` 必须写退回原因；位置待确认可后补区域。
+- 并发保护：每条记录带 `revision`，旧页面提交返回 409，不静默覆盖；新增事务使用 SQLite `BEGIN IMMEDIATE`。
+- AI 助手字段候选改为现场巡检白名单；未配置/失败保留原文；真实模型连接仍由用户自己的 Key 验证。
+- 视觉重做：现场巡检夹板 / FIELD NOTES，桌面与 390/768 单列，报告打印样式。
+- 测试从 0 个重写为 33 个，覆盖领域、存储、Web、照片、AI 失败退路与导出；本地覆盖率 81.94%。
+- CI 增加 `ruff format --check`、75% 覆盖率门槛、v0.1.1 旧库迁移与 CLI smoke；新增 UI 截图脚本和导出样本。
+- 作者统一为 shiyi；`README.md`、`CHANGELOG.md`、`docs/PAGES.md`、`docs/UI-EVIDENCE.md` 与页面一致。
+
 ## 0.1.1 · 2026-11-29
 
 - 新增独立模型设置页 `/app/settings/ai`：OpenAI 兼容 Base URL、模型名、Key；Key 以 Fernet 密文本机保存，页面只显示末四位。

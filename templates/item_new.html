@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}登记现场问题 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell">
+  <a class="back" href="/app">← 返回今日巡检</a>
+  <section class="board-head">
+    <div>
+      <span class="rule">现场记录 · 新建</span>
+      <h1>把问题留在现场，不要留在聊天里。</h1>
+      <p class="board-sub">先拍修前照片；位置暂时说不清也能保存为「待定位」，之后回到同一问题补区域。</p>
+    </div>
+    <span class="chip orange">照片与区域可回看</span>
+  </section>
+
+  {% if error %}<p class="notice error">{{ error }}</p>{% endif %}
+  {% if draft %}<div class="draftbar">已带入 AI 草的字段；分类、等级、责任人和位置仍需你核对。<a href="/app/assistant">回助手</a></div>{% endif %}
+
+  <div class="form-page">
+    <form class="form-card" method="post" action="/app/items/new" enctype="multipart/form-data">
+      <div class="form-grid">
+        <label class="field full"><span>问题标题</span><input class="input" name="title" value="{{ values.get('title', '') }}" maxlength="80" placeholder="例：B2 电梯厅阳角修补色差" required></label>
+        <label class="field full"><span>现场现象与判断</span><textarea name="description" rows="4" maxlength="600" placeholder="写清位置、现象和判断依据；至少 8 个字。" required>{{ values.get('description', '') }}</textarea></label>
+        <label class="field"><span>区域</span>
+          <select name="location_id">
+            <option value="">位置待确认</option>
+            {% for area in locations %}<option value="{{ area.id }}" {% if values.get('location_id') == area.id %}selected{% endif %}>{{ area.code }} · {{ area.name }}（{{ area.floor }}）</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>责任人</span><input class="input" name="owner" value="{{ values.get('owner', actor) }}" maxlength="40" placeholder="例：油漆组" required></label>
+        <label class="field full"><span>位置备注 / 现场线索</span><input class="input" name="location_note" value="{{ values.get('location_note', '') }}" maxlength="160" placeholder="例：后场西侧门洞，靠近消防栓箱；位置不清时必填"></label>
+        <label class="field"><span>分类</span>
+          <select name="category">
+            {% for item in p.categories %}<option value="{{ item.value }}" {% if values.get('category') == item.value %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>等级</span>
+          <select name="severity">
+            {% for item in p.severities %}<option value="{{ item.value }}" {% if values.get('severity', 'medium') == item.value %}selected{% endif %}>{{ item.label }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field full"><span>修前照片（可选）</span>
+          <div class="file-drop">
+            <input type="file" name="before_photo" accept="image/jpeg,image/png,image/webp" data-photo-preview="#before-preview">
+            <span class="small muted">JPG / PNG / WebP，最大 8 MB。上传后自动生成缩略图，原图保留在本机。</span>
+            <img class="preview" id="before-preview" alt="修前照片预览">
+          </div>
+        </label>
+      </div>
+      <p class="small muted">样例照片是合成巡检图；真实上传件和样例在界面用来源标签区分。</p>
+      <div class="cta-row">
+        <button class="btn" type="submit">保存现场问题</button>
+        <a class="btn ghost" href="/app/items">取消</a>
+      </div>
+    </form>
+
+    <aside class="guide">
+      <h2>现场记法</h2>
+      <p>先定位，再描述，再分人。复验时只回看这条问题，不靠聊天记录猜。</p>
+      <ul>
+        <li>标题写「哪里 + 什么现象」，不超过 30 字最好。</li>
+        <li>位置说不清时选「位置待确认」，在备注写附近标识。</li>
+        <li>修完上传修后照片；复验不通过会退回，修前照片不会丢。</li>
+      </ul>
+      <div class="sample-card">
+        <b>可从这条样例开始</b>
+        <p>{{ p.sample.title }}。{{ p.sample.description }}</p>
+      </div>
+      <p class="small muted" style="margin-top:12px">也可以先让 AI 把电话口述整理成字段候选，再回到这里核对。</p>
+      <a class="link" href="/app/assistant">打开 AI 助手 →</a>
+    </aside>
+  </div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/app.js"></script>{% endblock %}

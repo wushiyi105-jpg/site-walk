@@ -1,8 +1,23 @@
 {% extends "base.html" %}
 {% block title %}个人主页 · {{ p.name }}{% endblock %}
 {% block body %}
-<main class="shell narrow">
-  <section class="hero small"><span class="rule">个人主页</span><h1>{{ settings.display_name }}</h1><p class="deck">本机身份。只有自己能打开这份记录与设置。</p></section>
-  <section class="pad"><label class="kv"><b>身份</b><span>{{ settings.display_name }}</span></label><label class="kv"><b>默认单位</b><span>{{ settings.unit }}</span></label><a class="btn ghost" href="/app/settings">编辑设置</a></section>
+<main class="shell" style="max-width:820px">
+  <section class="pagehead">
+    <span class="rule">个人主页</span>
+    <h1>{{ settings.display_name }}</h1>
+    <p class="lede">本机身份。只有自己能打开这份巡检记录与设置。</p>
+  </section>
+  <section class="card">
+    <dl class="kv">
+      <div><dt>身份</dt><dd>{{ settings.display_name }}</dd></div>
+      <div><dt>默认单位</dt><dd>{{ settings.unit }}</dd></div>
+      <div><dt>数据位置</dt><dd>data/site-walk.db · data/uploads</dd></div>
+      <div><dt>模型 Key</dt><dd>加密保存在 data/settings.json 之外的本机密钥文件</dd></div>
+    </dl>
+    <div class="cta-row">
+      <a class="btn ghost" href="/app/settings">编辑设置</a>
+      <a class="btn ghost" href="/app/items">回到问题台账</a>
+    </div>
+  </section>
 </main>
 {% endblock %}

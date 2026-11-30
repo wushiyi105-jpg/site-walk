@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ area.location.code }} 区 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell">
+  <a class="back" href="/app">← 返回今日巡检</a>
+  <section class="area-hero">
+    <div>
+      <span class="area-code">{{ area.location.code }}</span>
+      <h1>{{ area.location.name }}</h1>
+      <p>{{ area.location.floor }} · 逐项打开问题，修完回同一条记录提交证据。</p>
+    </div>
+    <div class="summary-strip" style="margin:0;background:rgba(255,255,255,.06)">
+      <div class="metric bad" style="border-left:0"><span>未结</span><b>{{ area.summary.unresolved }}</b></div>
+      <div class="metric"><span>已闭环</span><b>{{ area.summary.closed }}</b></div>
+      <div class="metric"><span>登记</span><b>{{ area.summary.total }}</b></div>
+    </div>
+  </section>
+
+  <div class="cta-row" style="margin-bottom:16px">
+    <a class="btn" href="/app/items/new?area={{ area.location.id }}">＋ 在 {{ area.location.code }} 区登记</a>
+    <a class="btn ghost" href="/app/export/unresolved.csv">导出全部未结</a>
+  </div>
+
+  <section class="item-table">
+    {% for item in area['items'] %}
+    <a class="item-row" href="/app/items/{{ item.id }}">
+      <span class="item-id">{{ item.id }}</span>
+      <span class="item-main"><b>{{ item.title }}</b><span>{{ item.location_note }}</span></span>
+      <span class="item-owner"><span class="severity {{ item.severity }}">{{ item.severity_label }}</span> {{ item.owner }}</span>
+      <span><span class="status-pill {{ item.status }}">{{ item.status_label }}</span></span>
+      <span class="item-time">{{ item.updated_at.strftime('%m-%d %H:%M') }}</span>
+    </a>
+    {% else %}
+    <p class="empty">这个区域还没有登记问题。</p>
+    {% endfor %}
+  </section>
+</main>
+{% endblock %}

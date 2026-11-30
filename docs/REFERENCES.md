@@ -19,4 +19,4 @@
 
 ## 依赖许可
 
-FastAPI（MIT）、Uvicorn（BSD-3-Clause）、Jinja2（BSD-3-Clause）、SQLAlchemy（MIT）、Alembic（MIT）、Pydantic（MIT）、Typer（MIT）。无第三方图片、字体或数据集，界面使用系统字体。
+FastAPI（MIT）、Uvicorn（BSD-3-Clause）、Jinja2（BSD-3-Clause）、SQLAlchemy（MIT）、Alembic（MIT）、Pydantic（MIT）、Typer（MIT）、Pillow（HPND）、cryptography（Apache-2.0/BSD-3-Clause）、pytest/Playwright（开发依赖，MIT/Apache-2.0）。无第三方图片、字体或数据集；界面使用系统字体，样例巡检照片为 image_gen 合成图。

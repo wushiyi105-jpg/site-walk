@@ -3,21 +3,41 @@
 {% block body %}
 <main class="landing">
   <section class="hero">
-    <span class="rule">{{ p.kicker }}</span>
+    <span class="rule">交付巡检 · {{ snapshot.walk.scheduled_on }}</span>
+    <p class="hero-project">{{ snapshot.walk.name }} · {{ snapshot.walk.site }}</p>
     <h1>{{ p.headline }}</h1>
     <p class="deck">{{ p.deck }}</p>
     <div class="steps">{% for step in p.steps %}<span><b>0{{ loop.index }}</b>{{ step }}</span>{% endfor %}</div>
-    <div class="cta-row"><a class="btn" href="/app">{{ p.action }}</a><a class="btn ghost" href="/app">打开工作台</a></div>
+    <div class="cta-row">
+      <a class="btn" href="/app">{{ p.action }}</a>
+      <a class="btn ghost" href="/app/report">{{ p.secondary_action }}</a>
+    </div>
+    <div class="hero-meta">
+      <div><b>{{ snapshot.summary.unresolved }}</b>项未结</div>
+      <div><b>{{ snapshot.summary.total }}</b>项已登记</div>
+      <div><b>{{ snapshot.summary.unlocated }}</b>项待定位</div>
+      <div><b>3</b>个现场区域</div>
+    </div>
   </section>
+
   <section class="proof">
-    <span class="eyebrow">真实样例的结果</span>
-    <h2>{{ sample.title }}</h2>
-    <p>{{ sample.summary }}</p>
-    <div class="metrics">{% for m in sample.metrics %}<div class="metric {{ m.tone }}"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}</div>
-    {% for section in sample.sections[:1] %}
-      <div class="mini-table"><table><thead><tr>{% for c in section.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead><tbody>{% for row in section.rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
-    {% endfor %}
-    <p class="fine">这是本地种子数据的实际输出，不是效果图。</p>
+    {% set proof = snapshot.cards | selectattr("code", "equalto", "B") | first %}
+    <span class="eyebrow">本次种子样例 · {{ snapshot.walk.site }}</span>
+    <h2>{{ proof.unresolved_items[0].title }}</h2>
+    <p class="meta">{{ proof.code }} 区 · {{ proof.name }} · {{ proof.floor }} · 复验退回</p>
+    <div class="photo-stack">
+      <figure><img src="/media/sw-003-before.jpg" alt="走廊阳角修补前"><figcaption>修前 · 阳角破损</figcaption></figure>
+      <figure><img src="/media/sw-003-after.jpg" alt="走廊阳角修补后仍有色差"><figcaption>修后 · 复验仍有色差</figcaption></figure>
+    </div>
+    <div class="proof-metrics">
+      <div><span>未结</span><b>{{ snapshot.summary.unresolved }}</b></div>
+      <div><span>已闭环</span><b>{{ snapshot.summary.closed }}</b></div>
+      <div><span>待定位</span><b>{{ snapshot.summary.unlocated }}</b></div>
+    </div>
+    <div class="cta-row">
+      <a class="btn small" href="/app">进入今日巡检</a>
+      <a class="link" href="/app/export/unresolved.csv">下载未结 CSV</a>
+    </div>
   </section>
 </main>
 {% endblock %}

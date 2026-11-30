@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}未结问题单 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="report-shell">
+  <div class="report-head">
+    <div>
+      <span class="eyebrow">现场巡检 · 未结问题单</span>
+      <h1 class="report-title">未结问题单</h1>
+      <div class="report-meta">{{ walk.site }} · {{ walk.name }}<br>生成日期：{{ walk.scheduled_on }} · 打印前请核对待办与照片。</div>
+    </div>
+    <div class="report-meta" style="text-align:right">合计 {{ summary.total }} 项<br>未结 {{ summary.unresolved }} 项<br>已闭环 {{ summary.closed }} 项<br>位置待确认 {{ summary.unlocated }} 项</div>
+  </div>
+
+  <div class="cta-row" style="margin-bottom:14px">
+    <a class="btn small" href="/app">返回工作台</a>
+    <a class="btn small ghost" href="/app/export/unresolved.csv">下载 CSV</a>
+    <a class="btn small ghost" href="/app/export/unresolved.md">下载 Markdown</a>
+    <button class="btn small ghost" type="button" onclick="window.print()">打印此页</button>
+  </div>
+
+  <table class="report-table">
+    <thead><tr><th>编号</th><th>区域 / 位置</th><th>问题</th><th>等级</th><th>责任人</th><th>状态</th><th>最近复验</th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><a href="/app/items/{{ row['问题编号'] }}">{{ row['问题编号'] }}</a></td>
+        <td>{{ row['区域'] }}<br><span class="muted">{{ row['位置'] }}</span></td>
+        <td>{{ row['问题'] }}<br><span class="muted">{{ row['待修说明'] }}</span></td>
+        <td>{{ row['等级'] }}</td>
+        <td>{{ row['责任人'] }}</td>
+        <td>{{ row['状态'] }}</td>
+        <td>{{ row['最近复验'] }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">现场已清，没有未结问题。</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="report-sign">
+    <span>交付巡检：{{ walk.site }}</span>
+    <span>复核人：________　日期：________</span>
+    <span>Site Walk v0.1.3</span>
+  </div>
+</main>
+{% endblock %}

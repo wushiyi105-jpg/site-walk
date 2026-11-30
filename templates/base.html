@@ -4,18 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{{ p.name }}{% endblock %}</title>
+<meta name="description" content="{{ p.deck }}">
 <link rel="stylesheet" href="/static/app.css">
 <style>:root{--bg:{{ p.theme.bg }};--surface:{{ p.theme.surface }};--ink:{{ p.theme.ink }};--muted:{{ p.theme.muted }};--line:{{ p.theme.line }};--accent:{{ p.theme.accent }};--accent2:{{ p.theme.accent2 }};--radius:{{ p.theme.radius }};--body:{{ p.theme.font }};--display:{{ p.theme.serif }}}</style>
 </head>
-<body data-layout="{{ p.layout|default('split') }}">
+<body data-layout="{{ p.layout|default('fieldbook') }}">
 <header class="top">
-  <a class="brand" href="/"><span class="mark">{{ p.name }}</span><span class="kick">{{ p.kicker }}</span></a>
+  <a class="brand" href="/" aria-label="Site Walk 首页">
+    <span class="logo">SW</span>
+    <span class="brand-text"><b>Site Walk</b><span>现场巡检 · FIELD NOTES</span></span>
+  </a>
   <nav>
-    <a href="/app">工作台</a><a href="/app/records">记录</a><a href="/app/assistant">AI 助手</a><a href="/app/settings/ai">模型设置</a><a href="/help">帮助</a>
+    <a href="/app" {% if request.url.path == '/app' %}aria-current="page"{% endif %}>今日巡检</a>
+    <a href="/app/items" {% if request.url.path.startswith('/app/items') %}aria-current="page"{% endif %}>问题台账</a>
+    <a href="/app/report">未结报告</a>
+    <a href="/app/assistant">AI 助手</a>
+    <a href="/app/settings">设置</a>
+    <a href="/help">帮助</a>
   </nav>
 </header>
 {% block body %}{% endblock %}
-<footer class="foot"><span>{{ p.name }} · v0.1.1</span><span>本地单机 · 数据留在本机</span></footer>
+<footer class="foot">
+  <span>{{ p.name }} · v0.1.3 · 本地单机，照片和记录留在本机</span>
+  <span><a href="/help#project-author">作者 shiyi</a> · GitHub @wushiyi105-jpg</span>
+</footer>
 {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}问题台账 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell">
+  <section class="board-head">
+    <div>
+      <span class="rule">问题台账 · {{ items|length }} 条</span>
+      <h1>所有现场问题</h1>
+      <p class="board-sub">按退回、待修、待复验、已闭环排序；地点不清的也会保留在台账里。</p>
+    </div>
+    <a class="btn" href="/app/items/new">＋ 登记现场问题</a>
+  </section>
+
+  <form class="filterbar" method="get" action="/app/items">
+    <input class="input" type="search" name="q" value="{{ filters.q }}" placeholder="搜编号、问题、责任人或位置">
+    <select name="area" aria-label="按区域筛选">
+      <option value="">全部区域</option>
+      {% for area in locations %}<option value="{{ area.id }}" {% if filters.area == area.id %}selected{% endif %}>{{ area.code }} · {{ area.name }}</option>{% endfor %}
+    </select>
+    <select name="status" aria-label="按状态筛选">
+      <option value="">全部状态</option>
+      {% for status in p.statuses %}<option value="{{ status.value }}" {% if filters.status == status.value %}selected{% endif %}>{{ status.label }}</option>{% endfor %}
+    </select>
+    <button class="btn ghost" type="submit">筛选</button>
+  </form>
+
+  {% if items %}
+  <section class="item-table" aria-label="问题列表">
+    {% for item in items %}
+    <a class="item-row" href="/app/items/{{ item.id }}">
+      <span class="item-id">{{ item.id }}</span>
+      <span class="item-main"><b>{{ item.title }}</b><span>{{ item.area_label }} · {{ item.location_note }}</span></span>
+      <span class="item-owner"><span class="severity {{ item.severity }}">{{ item.severity_label }}</span> {{ item.owner }}</span>
+      <span><span class="status-pill {{ item.status }}">{{ item.status_label }}</span></span>
+      <span class="item-time">{{ item.updated_at.strftime('%m-%d %H:%M') }}</span>
+    </a>
+    {% endfor %}
+  </section>
+  {% else %}
+  <p class="empty">这个筛选下没有记录。换一个区域，或直接登记现场问题。</p>
+  {% endif %}
+</main>
+{% endblock %}
