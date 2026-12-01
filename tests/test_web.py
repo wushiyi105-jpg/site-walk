@@ -28,6 +28,9 @@ def test_public_and_workbench_pages(client):
 def test_auxiliary_pages_and_sample_media(client):
     for path in ["/app/assistant", "/app/settings", "/app/settings/ai", "/app/me", "/help", "/health"]:
         assert client.get(path).status_code == 200, path
+    help_text = client.get("/help").text
+    assert "小米" in help_text and "17612850106" in help_text
+    assert "18384198104" not in help_text
     assert client.get("/media/sw-001-before.jpg").status_code == 200
     assert client.get("/media/sw-003-after-thumb.jpg").status_code == 200
     assert client.get("/media/../secret.jpg").status_code == 404

@@ -11,6 +11,8 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - name: mypy (package)
+        run: uv run --with mypy==1.18.2 mypy site_walk
       - name: pytest with coverage and JUnit
         run: |
           set -o pipefail

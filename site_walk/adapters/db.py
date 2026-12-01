@@ -583,6 +583,8 @@ class SqlStore:
                 )
             )
             walk = db.scalar(select(Walk).order_by(Walk.created_at))
+            if walk is None:
+                raise RuntimeError("巡检主记录不存在")
             walk.updated_at = now
             walk.revision += 1
             return _item_dict(row, db.get(Location, row.location_id) if row.location_id else None)
@@ -631,6 +633,8 @@ class SqlStore:
                 )
             )
             walk = db.scalar(select(Walk).order_by(Walk.created_at))
+            if walk is None:
+                raise RuntimeError("巡检主记录不存在")
             walk.updated_at = now
             walk.revision += 1
             return _item_dict(row, db.get(Location, row.location_id) if row.location_id else None)
@@ -659,6 +663,8 @@ class SqlStore:
             row.revision = updated["revision"]
             row.updated_at = now
             walk = db.scalar(select(Walk).order_by(Walk.created_at))
+            if walk is None:
+                raise RuntimeError("巡检主记录不存在")
             walk.updated_at = now
             walk.revision += 1
             return _item_dict(row, db.get(Location, updated["location_id"]))

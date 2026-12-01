@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>帮助 · Site Walk</title>
+<meta name="description" content="按区域登记问题、责任人和修前照片；复验只认同一个问题的修后证据，退回项继续留在现场。">
+<link rel="stylesheet" href="/static/app.css">
+<style>:root{--bg:#e8e6de;--surface:#fbfaf4;--ink:#252a25;--muted:#6d746a;--line:#d2d3c7;--accent:#c9681c;--accent2:#2f5d4c;--radius:10px;--body:&#34;Aptos&#34;, &#34;Segoe UI&#34;, &#34;Microsoft YaHei&#34;, sans-serif;--display:&#34;Iowan Old Style&#34;, &#34;Songti SC&#34;, &#34;SimSun&#34;, serif}</style>
+</head>
+<body data-layout="fieldbook">
+<header class="top">
+  <a class="brand" href="/" aria-label="Site Walk 首页">
+    <span class="logo">SW</span>
+    <span class="brand-text"><b>Site Walk</b><span>现场巡检 · FIELD NOTES</span></span>
+  </a>
+  <nav>
+    <a href="/app" >今日巡检</a>
+    <a href="/app/items" >问题台账</a>
+    <a href="/app/report">未结报告</a>
+    <a href="/app/assistant">AI 助手</a>
+    <a href="/app/settings">设置</a>
+    <a href="/help">帮助</a>
+  </nav>
+</header>
+
+<main class="shell" style="max-width:860px">
+  <section class="pagehead">
+    <span class="rule">帮助</span>
+    <h1>怎么开始，失败了怎么找回。</h1>
+    <p class="lede">这份单子只围绕现场问题：区域、照片、责任人、修后证据和复验结论。</p>
+  </section>
+  <section class="card">
+    <h2>三步</h2>
+    <ol style="font-size:13px;line-height:1.7;padding-left:20px">
+      <li>从「今日巡检」选区域，点「登记现场问题」，拍照或先保存为「位置待确认」。</li>
+      <li>修完回同一条问题上传修后照片；复验通过闭环，退回则继续保留原照片和原因。</li>
+      <li>从「未结问题单」导出 CSV/Markdown，或在浏览器打印一页交接单。</li>
+    </ol>
+    <h2>数据在哪</h2>
+    <p class="small muted">默认数据库在 <code>data/site-walk.db</code>；上传照片在 <code>data/uploads</code>，缩略图也在同一目录。数据库路径可用环境变量 <code>SITE_WALK_DB</code> 改。</p>
+    <h2>旧页面提交</h2>
+    <p class="small muted">每次写入带记录修订号。别人先改了同一条问题时，旧页面会收到 409，不会静默覆盖；刷新后重新提交即可。</p>
+    <h2>模型没接入</h2>
+    <p class="small muted">AI 助手只在配置了 Base URL、模型名和 Key 后调用模型；失败会保留原文，切回手动登记。未配置时不会用本地规则假装 AI。</p>
+    <h2>支持</h2>
+    <p class="small muted">在 GitHub 仓开 Issue，附问题编号、记录修订号和复现步骤；不要贴 Key 或隐私原文。</p>
+    <h2 id="project-author">作者与联系</h2>
+    <p class="small">小米 · GitHub <a class="link" href="https://github.com/wushiyi105-jpg">@wushiyi105-jpg</a> · <a class="link" href="tel:+8617612850106">17612850106</a></p>
+    <p class="small muted">样例巡检照片为合成图，只用于验证工作台；真实项目请上传自己的现场照片。</p>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Site Walk · v0.1.4 · 本地单机，照片和记录留在本机</span>
+  <span><a href="/help#project-author">作者 小米</a> · GitHub @wushiyi105-jpg</span>
+</footer>
+
+</body>
+</html>

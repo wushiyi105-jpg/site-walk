@@ -1,11 +1,11 @@
 [project]
 name = "site-walk"
-version = "0.1.3"
+version = "0.1.4"
 description = "现场巡检问题台：按区域登记、修前修后并排、复验退回和一页未结问题单。"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "shiyi"}]
+authors = [{name = "小米"}]
 dependencies = [
   "fastapi>=0.115,<1",
   "uvicorn>=0.30,<1",

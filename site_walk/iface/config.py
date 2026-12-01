@@ -1,6 +1,8 @@
 """Site Walk 的产品文案、表单选项和主题。"""
 
-PRODUCT = {
+from typing import Any
+
+PRODUCT: dict[str, Any] = {
     "name": "Site Walk",
     "scope": "local",
     "slug": "site-walk",

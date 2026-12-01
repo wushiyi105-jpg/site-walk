@@ -40,7 +40,7 @@ def _open(data: bytes) -> Image.Image:
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ImageError("不是可读取的图片，请上传 JPG、PNG 或 WebP。") from exc
     try:
-        image = Image.open(io.BytesIO(data))
+        image: Image.Image = Image.open(io.BytesIO(data))
         image = ImageOps.exif_transpose(image)
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise ImageError("图片内容无法解码。") from exc
@@ -85,8 +85,8 @@ def ensure_sample_thumbs() -> None:
         if target.exists() and target.stat().st_mtime >= source.stat().st_mtime:
             continue
         with Image.open(source) as image:
-            image = image.convert("RGB")
-            _thumb(image).save(target, "JPEG", quality=82, optimize=True)
+            converted = image.convert("RGB")
+            _thumb(converted).save(target, "JPEG", quality=82, optimize=True)
 
 
 def sample_photo(name: str) -> dict[str, Any]:
