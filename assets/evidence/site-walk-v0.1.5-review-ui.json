@@ -1,0 +1,318 @@
+{
+  "version": "0.1.5",
+  "base": "http://127.0.0.1:8014",
+  "review_id": "walk-review-932fb8863b",
+  "review_url": "http://127.0.0.1:8014/app/reviews/walk-review-932fb8863b?created=1",
+  "checks": [
+    {
+      "name": "工作台有 AI 复核入口",
+      "ok": true,
+      "detail": "a.review-start"
+    },
+    {
+      "name": "复核入口指向确认页",
+      "ok": true,
+      "detail": "/app/review"
+    },
+    {
+      "name": "工作台含本次巡检摘要",
+      "ok": true,
+      "detail": "site name"
+    },
+    {
+      "name": "工作台 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "工作台 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-workbench-1280.png",
+        "width": 1280,
+        "height": 1076,
+        "bytes": 146549
+      }
+    },
+    {
+      "name": "确认页含会发送",
+      "ok": true,
+      "detail": "http://127.0.0.1:8014/app/review"
+    },
+    {
+      "name": "确认页含不会发送",
+      "ok": true,
+      "detail": "http://127.0.0.1:8014/app/review"
+    },
+    {
+      "name": "确认页不含照片文件名",
+      "ok": true,
+      "detail": "photo names excluded"
+    },
+    {
+      "name": "确认页有发送确认框",
+      "ok": true,
+      "detail": "confirm_send"
+    },
+    {
+      "name": "确认页 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "确认页 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-consent-1280.png",
+        "width": 1280,
+        "height": 918,
+        "bytes": 131415
+      }
+    },
+    {
+      "name": "已生成新的复核记录",
+      "ok": true,
+      "detail": "walk-review-932fb8863b"
+    },
+    {
+      "name": "复核页 5 步轨迹",
+      "ok": true,
+      "detail": "rows=5"
+    },
+    {
+      "name": "复核页高风险判断",
+      "ok": true,
+      "detail": "HIGH"
+    },
+    {
+      "name": "复核页含不能直接交付",
+      "ok": true,
+      "detail": "判断\n不能直接交付\nHIGH\n\n本机台账：6 项已登记、5 项未结；4 项阻断交付，不能直接交付。\n\n交付阻断\n高风险未结\n复验退回\n位置待确认\n判断引用 · 4 条\n待核实\n现场修复质量、照片真伪和未登记问题未验证。\n当前有 4 项阻断交付，不能写成可直接交付或已通过。"
+    },
+    {
+      "name": "复核页含阻断编号 SW-001",
+      "ok": true,
+      "detail": "SW-001"
+    },
+    {
+      "name": "复核页有可编辑正文",
+      "ok": true,
+      "detail": "textarea[name=memo_body]"
+    },
+    {
+      "name": "复核页显示 revision 1",
+      "ok": true,
+      "detail": "1"
+    },
+    {
+      "name": "复核页 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "复核页 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-review-1280.png",
+        "width": 1280,
+        "height": 2390,
+        "bytes": 273453
+      }
+    },
+    {
+      "name": "首次保存返回 303",
+      "ok": true,
+      "detail": 303
+    },
+    {
+      "name": "保存后提示",
+      "ok": true,
+      "detail": "http://127.0.0.1:8014/app/reviews/walk-review-932fb8863b?saved=1"
+    },
+    {
+      "name": "保存后标题保留",
+      "ok": true,
+      "detail": "交接版巡检复核单"
+    },
+    {
+      "name": "保存后 revision 2",
+      "ok": true,
+      "detail": "2"
+    },
+    {
+      "name": "保存后 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "保存后 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-review-saved-1280.png",
+        "width": 1280,
+        "height": 2390,
+        "bytes": 274498
+      }
+    },
+    {
+      "name": "后台更新返回 303",
+      "ok": true,
+      "detail": 303
+    },
+    {
+      "name": "旧页面保存返回 409",
+      "ok": true,
+      "detail": 409
+    },
+    {
+      "name": "409 保留旧页面标题",
+      "ok": true,
+      "detail": "旧页面这次编辑不能丢"
+    },
+    {
+      "name": "409 回填当前 revision 3",
+      "ok": true,
+      "detail": "3"
+    },
+    {
+      "name": "409 冲突 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "409 冲突 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-review-conflict-409-1280.png",
+        "width": 1280,
+        "height": 2388,
+        "bytes": 276502
+      }
+    },
+    {
+      "name": "恢复后保存返回 303",
+      "ok": true,
+      "detail": 303
+    },
+    {
+      "name": "恢复后标题保留",
+      "ok": true,
+      "detail": "冲突恢复后的巡检复核单"
+    },
+    {
+      "name": "恢复后 revision 4",
+      "ok": true,
+      "detail": "4"
+    },
+    {
+      "name": "恢复后 1280 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 1280,
+        "clientWidth": 1280,
+        "bodyScrollWidth": 1280,
+        "innerWidth": 1280
+      }
+    },
+    {
+      "name": "恢复后 1280 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-review-recovered-1280.png",
+        "width": 1280,
+        "height": 2390,
+        "bytes": 253967
+      }
+    },
+    {
+      "name": "Markdown 含四段",
+      "ok": true,
+      "detail": "7570fdfc91173407c2f6bd36854b82398746f83f653780eb5d652563d241796a"
+    },
+    {
+      "name": "Markdown 含工具轨迹",
+      "ok": true,
+      "detail": "7570fdfc91173407c2f6bd36854b82398746f83f653780eb5d652563d241796a"
+    },
+    {
+      "name": "Markdown 不含照片文件名",
+      "ok": true,
+      "detail": "photo names excluded"
+    },
+    {
+      "name": "手机 390 可见高风险",
+      "ok": true,
+      "detail": "high"
+    },
+    {
+      "name": "手机 390 可见正文",
+      "ok": true,
+      "detail": "textarea"
+    },
+    {
+      "name": "手机 390 轨迹表单列可读",
+      "ok": true,
+      "detail": "rows=5"
+    },
+    {
+      "name": "复核页 390 无横向溢出",
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    {
+      "name": "复核页 390 截图已生成",
+      "ok": true,
+      "detail": {
+        "path": "assets\\shots\\site-walk-v0.1.5-review-390.png",
+        "width": 390,
+        "height": 3677,
+        "bytes": 223641
+      }
+    }
+  ],
+  "all_true": true,
+  "screenshots": [
+    "assets\\shots\\site-walk-v0.1.5-workbench-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-consent-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-review-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-review-saved-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-review-conflict-409-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-review-recovered-1280.png",
+    "assets\\shots\\site-walk-v0.1.5-review-390.png"
+  ],
+  "markdown": {
+    "path": "assets\\evidence\\site-walk-v0.1.5-review.md",
+    "sha256": "7570fdfc91173407c2f6bd36854b82398746f83f653780eb5d652563d241796a",
+    "bytes": 2282
+  }
+}

@@ -175,6 +175,15 @@ def export_rows(rows: Iterable[dict[str, Any]] | None = None) -> tuple[str, str]
     )
 
 
+def review_snapshot() -> dict[str, Any]:
+    """复核用原始快照：问题、区域和巡检主记录由领域层重新计算。"""
+    return {
+        "walk": store.get_walk(),
+        "items": store.list_items(),
+        "locations": store.list_locations(),
+    }
+
+
 def demo_snapshot() -> dict[str, Any]:
     ensure_demo()
     return workbench()

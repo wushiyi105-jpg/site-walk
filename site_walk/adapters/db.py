@@ -102,6 +102,17 @@ class AssistantDraft(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class WalkReview(Base):
+    __tablename__ = "walk_reviews"
+    id: Mapped[str] = mapped_column(String(24), primary_key=True)
+    walk_id: Mapped[str] = mapped_column(String(24), ForeignKey("walks.id"), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="ok")
+    result: Mapped[dict[str, Any]] = mapped_column(JSON)
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class RevisionConflict(Exception):
     """用户拿着旧页面提交时返回可恢复的 409。"""
 
@@ -226,6 +237,18 @@ def _media_dict(row: MediaAsset) -> dict[str, Any]:
         "byte_size": row.byte_size,
         "original_name": row.original_name,
         "created_at": _aware(row.created_at),
+    }
+
+
+def _review_dict(row: WalkReview) -> dict[str, Any]:
+    return {
+        "id": row.id,
+        "walk_id": row.walk_id,
+        "status": row.status,
+        "result": row.result,
+        "revision": row.revision,
+        "created_at": _aware(row.created_at),
+        "updated_at": _aware(row.updated_at),
     }
 
 
@@ -694,6 +717,50 @@ class SqlStore:
                 "model_label": row.model_label,
                 "created_at": _aware(row.created_at),
             }
+
+    def save_review(self, walk_id: str, result: dict[str, Any], review_id: str) -> dict[str, Any]:
+        now = business_now()
+        with SessionLocal.begin() as db:
+            if db.get(Walk, walk_id) is None:
+                raise NotFound("巡检项目不存在")
+            row = WalkReview(
+                id=review_id,
+                walk_id=walk_id,
+                status="ok",
+                result=result,
+                revision=1,
+                created_at=now,
+                updated_at=now,
+            )
+            db.add(row)
+            db.flush()
+            return _review_dict(row)
+
+    def get_review(self, review_id: str) -> dict[str, Any] | None:
+        with SessionLocal() as db:
+            row = db.get(WalkReview, review_id)
+            return _review_dict(row) if row else None
+
+    def update_review(
+        self,
+        review_id: str,
+        result: dict[str, Any],
+        expected_revision: int,
+    ) -> dict[str, Any]:
+        """只更新复核单，不碰源巡检问题和照片。"""
+        now = business_now()
+        with SessionLocal.begin() as db:
+            row = db.get(WalkReview, review_id)
+            if row is None:
+                raise NotFound("复核记录不存在")
+            if row.revision != expected_revision:
+                raise RevisionConflict("复核单已被其他人更新")
+            row.result = result
+            row.status = "ok"
+            row.revision = expected_revision + 1
+            row.updated_at = now
+            db.flush()
+            return _review_dict(row)
 
 
 store = SqlStore()

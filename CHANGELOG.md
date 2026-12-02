@@ -1,5 +1,15 @@
 # 变更记录
 
+## 0.1.5 · 2026-12-02
+
+- 新增 AI 巡检复核：`/app/review` 确认发送范围，`/app/reviews/{id}` 查看判断、解释、只读工具轨迹和可编辑交接单，`/app/reviews/{id}/export.md` 导出。
+- 新增 `site_walk/app/review.py`：`walk_context → issues → issue_context → handover_basis → finish` 最多 5 步；第一步固定汇总；高风险未结 / 复验退回 / 位置待确认任一存在时，严重度强制 high，阻断时“交付前必须处理”段落用领域层动作覆盖。
+- 新增 `walk_reviews` 表和 `0003` 迁移；复核单 revision 保存，旧页面 409 保留输入，不触碰源巡检问题和照片。
+- 新增四条提示词 `site-walk_plan.md`、`_judge.md`、`_explain.md`、`_generate.md`；模型只收到台账结构化字段，不收到照片原图、照片文件名、描述全文、Base URL、模型名、Key。
+- 工作台右上和未结报告新增“AI 复核本次巡检”入口；手机 390 轨迹表隐藏参数/错误列，导航单行。
+- 新增 6 条测试，测试总数从 33 到 39；新增 7 张复核截图、45 项 UI 检查和两条工具分支证据。
+- 版本、README、`uv.lock` 和页脚同步到 0.1.5；署名与联系方式沿用 v0.1.4。
+
 ## 0.1.4 · 2026-12-01
 
 - 署名补丁：按 `signature-map.md` 将作者从 `shiyi` 修正为 `小米`，联系方式改为 `17612850106`。

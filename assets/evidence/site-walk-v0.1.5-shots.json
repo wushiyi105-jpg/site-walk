@@ -1,0 +1,62 @@
+{
+  "version": "0.1.5",
+  "count": 7,
+  "shots": [
+    {
+      "name": "site-walk-v0.1.5-consent-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-consent-1280.png",
+      "width": 1280,
+      "height": 918,
+      "bytes": 131415,
+      "sha256": "408e2594491b2b3db4c22fadf24974762dd59fc36f6130930603c372f6327cd2"
+    },
+    {
+      "name": "site-walk-v0.1.5-review-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-review-1280.png",
+      "width": 1280,
+      "height": 2390,
+      "bytes": 273453,
+      "sha256": "8acfd050677f3aa9e8befc021153fa0b358187caa4275443a1699b2b24e6170e"
+    },
+    {
+      "name": "site-walk-v0.1.5-review-390.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-review-390.png",
+      "width": 390,
+      "height": 3677,
+      "bytes": 223641,
+      "sha256": "774dedd4597ce4bdc0cdc2ce2f50970da6957dacd3960106244122144dfb73c2"
+    },
+    {
+      "name": "site-walk-v0.1.5-review-conflict-409-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-review-conflict-409-1280.png",
+      "width": 1280,
+      "height": 2388,
+      "bytes": 276502,
+      "sha256": "f604feaa07c67ad4b8fb222705e6a1777c29945f0779731e96908796d0ee64bb"
+    },
+    {
+      "name": "site-walk-v0.1.5-review-recovered-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-review-recovered-1280.png",
+      "width": 1280,
+      "height": 2390,
+      "bytes": 253967,
+      "sha256": "273ebe1d4afc345c597cd5728fb376d687ac11e5549899ca3f677950416f5c31"
+    },
+    {
+      "name": "site-walk-v0.1.5-review-saved-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-review-saved-1280.png",
+      "width": 1280,
+      "height": 2390,
+      "bytes": 274498,
+      "sha256": "a10f65ac470b41f265568873ba7b56f889c830def4a34aeba2d4b1f30a317ddb"
+    },
+    {
+      "name": "site-walk-v0.1.5-workbench-1280.png",
+      "path": "assets\\shots\\site-walk-v0.1.5-workbench-1280.png",
+      "width": 1280,
+      "height": 1076,
+      "bytes": 146549,
+      "sha256": "1af02aa13cb594a5d523e96e7989587690ac07b1c032fb50adb335aec27b141c"
+    }
+  ]
+}

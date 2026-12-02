@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}AI 巡检复核确认 · {{ p.name }}{% endblock %}
+{% block body %}
+<main class="shell review-shell">
+  <section class="review-head">
+    <div>
+      <a class="backlink" href="/app">← 回到巡检工作台</a>
+      <span class="rule">AI 复核 · 发送前确认</span>
+      <h1>先确认，再把这次巡检交给模型。</h1>
+      <p class="deck">模型只做交付前复核：判断本次巡检能不能直接交付、哪些问题阻断、下一班先做什么，并生成可编辑的巡检交接单。区域、问题计数和照片有无由本机台账重算，模型不能改状态、不能替人复验。</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn ghost" href="/app">不改，返回</a>
+    </div>
+  </section>
+
+  <div class="review-metrics">
+    {% for m in board.metrics %}<div class="metric {{ m.tone }}"><span>{{ m.label }}</span><b>{{ m.value }}</b></div>{% endfor %}
+  </div>
+
+  {% if error %}<div class="alert" role="alert"><b>{{ error.code }}</b><span>{{ error.message }}</span><a href="/app/settings/ai">模型设置</a></div>{% endif %}
+  {% if not ai.configured %}<div class="alert quiet" role="status"><b>模型还没接通</b><span>这里不会用本地关键词假装复核。先在模型设置填 API 地址、模型名和 Key，或返回工作台。</span><a href="/app/settings/ai">去配置</a></div>{% endif %}
+
+  <div class="consent-grid">
+    <section class="pad consent-card">
+      <span class="eyebrow">这次巡检</span>
+      <h2>{{ walk.name }}</h2>
+      <p class="deck">{{ board.summary }}</p>
+      <dl class="consent-facts">
+        <div><dt>巡检日期</dt><dd>{{ board.scheduled_on }}</dd></div>
+        <div><dt>区域</dt><dd>{{ board.counts.areas }} 个</dd></div>
+        <div><dt>已登记 / 未结</dt><dd>{{ board.counts.total }} / {{ board.counts.unresolved }}</dd></div>
+        <div><dt>阻断交付</dt><dd>{{ board.counts.blocking }} 项</dd></div>
+      </dl>
+    </section>
+
+    <section class="pad consent-card">
+      <span class="eyebrow">会发送 / 不会发送</span>
+      <div class="scope-pair">
+        <div class="scope-yes">
+          <h3>会发送</h3>
+          <ul class="bullet">
+            <li>巡检日期、区域名称和区域计数</li>
+            <li>问题编号、标题、等级、状态、责任人和位置线索</li>
+            <li>照片有无、最近复验结果和本机规则</li>
+            <li>只读工具返回和领域层计数</li>
+          </ul>
+        </div>
+        <div class="scope-no">
+          <h3>不会发送</h3>
+          <ul class="bullet">
+            <li>照片原图和照片文件名</li>
+            <li>现场描述全文、模型 Base URL、模型名、Key</li>
+            <li>设置文件、服务器路径和原始表单对象</li>
+            <li>数据库里的其他巡检记录</li>
+          </ul>
+        </div>
+      </div>
+      <form method="post" action="/app/review" class="consent-form">
+        <label class="checkline">
+          <input type="checkbox" name="confirm_send" value="yes" required>
+          <span>我确认把上面列出的巡检信息发送给我配置的模型。</span>
+        </label>
+        <div class="actionline">
+          <button class="btn" type="submit" {{ 'disabled' if not ai.configured else '' }}>开始复核</button>
+          <a class="btn ghost" href="/app">取消</a>
+        </div>
+        <p class="fine">复核只读，不会改问题状态、不会替人复验，也不会自动生成交付结论。费用结算在你的模型账号。</p>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}

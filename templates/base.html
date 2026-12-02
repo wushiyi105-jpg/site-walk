@@ -18,6 +18,7 @@
     <a href="/app" {% if request.url.path == '/app' %}aria-current="page"{% endif %}>今日巡检</a>
     <a href="/app/items" {% if request.url.path.startswith('/app/items') %}aria-current="page"{% endif %}>问题台账</a>
     <a href="/app/report">未结报告</a>
+    <a href="/app/review">AI 复核</a>
     <a href="/app/assistant">AI 助手</a>
     <a href="/app/settings">设置</a>
     <a href="/help">帮助</a>
@@ -25,7 +26,7 @@
 </header>
 {% block body %}{% endblock %}
 <footer class="foot">
-  <span>{{ p.name }} · v0.1.4 · 本地单机，照片和记录留在本机</span>
+  <span>{{ p.name }} · v0.1.5 · 本地单机，照片和记录留在本机</span>
   <span><a href="/help#project-author">作者 小米</a> · GitHub @wushiyi105-jpg</span>
 </footer>
 {% block scripts %}{% endblock %}

@@ -1,6 +1,6 @@
 # UI 证据
 
-Site Walk v0.1.3 的本地真实 Web 截图。由 `scripts/capture_ui.py` 驱动 Microsoft Edge（Playwright Chromium，`channel="msedge"`），服务为 `python -m site_walk web --port 8014`，种子数据来自本地 SQLite，不是设计稿。
+Site Walk v0.1.5 的本地真实 Web 截图。由 `scripts/capture_ui.py` 和 `scripts/capture_review_v015.py` 驱动 Microsoft Edge（Playwright Chromium，`channel="msedge"`），服务为本地 uvicorn，种子数据来自本地 SQLite，不是设计稿。
 
 ## 截图清单
 
@@ -27,6 +27,13 @@ Site Walk v0.1.3 的本地真实 Web 截图。由 `scripts/capture_ui.py` 驱动
 | `assets/shots/error-validation-1440.png` | 1440×1000 全页 | 表单校验 | 标题过短、缺少责任人时保留输入 |
 | `assets/shots/item-sw003-390.png` | 390×844 全页 | SW-003 手机 | 照片纵向、表单纵向、状态带文字 |
 | `assets/shots/item-sw003-360.png` | 360×844 全页 | SW-003 窄屏 | 360 窄屏详情 |
+| `assets/shots/site-walk-v0.1.5-workbench-1280.png` | 1280×900 全页 | 工作台 | 右上「AI 复核本次巡检」入口 |
+| `assets/shots/site-walk-v0.1.5-consent-1280.png` | 1280×900 全页 | 复核确认 | 会发送/不会发送、发送确认框 |
+| `assets/shots/site-walk-v0.1.5-review-1280.png` | 1280×900 全页 | 复核结果 | 高风险判断、解释、5 步轨迹、四段交接单 |
+| `assets/shots/site-walk-v0.1.5-review-saved-1280.png` | 1280×900 全页 | 保存后 | revision 2，标题保留 |
+| `assets/shots/site-walk-v0.1.5-review-conflict-409-1280.png` | 1280×900 全页 | 409 冲突 | 保留旧页面输入，当前 revision 3 |
+| `assets/shots/site-walk-v0.1.5-review-recovered-1280.png` | 1280×900 全页 | 冲突恢复 | 保存成功，revision 4 |
+| `assets/shots/site-walk-v0.1.5-review-390.png` | 390×844 全页 | 复核手机 | 单列、轨迹表隐藏参数/错误列、无横向溢出 |
 
 ## 已核对的交互（本地）
 
@@ -36,6 +43,8 @@ Site Walk v0.1.3 的本地真实 Web 截图。由 `scripts/capture_ui.py` 驱动
 - 404 页面返回 404 状态码；未知区域同样 404。
 - 409 截图由脚本对本地服务真实提交旧 `base_revision` 得到，页面提示后原问题仍为「待修」，没有覆盖他人记录；不是静态拼图。
 - 表单校验截图由脚本提交短标题和空责任人得到，输入被保留，页面返回 200 并显示错误。
+- AI 复核从工作台入口真实点击：确认页勾选后生成 5 步轨迹；判断为 high，页面不出现“可直接交付”；保存 revision 2；后台并发更新后旧页面返回 409 并保留输入；恢复保存 revision 4；导出 Markdown 含四段和工具轨迹，不含照片文件名。
+- 手机 390 打开最终复核页，轨迹表 5 行、参数/错误列隐藏、页面无横向溢出。
 
 ## 产物证据
 
@@ -44,7 +53,7 @@ Site Walk v0.1.3 的本地真实 Web 截图。由 `scripts/capture_ui.py` 驱动
 - `assets/examples/site-walk-sw-003.csv`
 - `assets/examples/site-walk-sw-005-closed.csv`
 
-导出由 `scripts/export_examples.py` 真实读取 SQLite 生成，与页面共用 `app.service` 和 `domain.export`。共 21 张截图，覆盖桌面、平板、360 手机、详情、登记、报告、设置、助手、404、409 与表单校验。
+导出由 `scripts/export_examples.py` 真实读取 SQLite 生成，与页面共用 `app.service` 和 `domain.export`。共 28 张截图，覆盖桌面、平板、360 手机、详情、登记、报告、设置、助手、404、409、表单校验和 AI 巡检复核。
 
 ## 未覆盖
 

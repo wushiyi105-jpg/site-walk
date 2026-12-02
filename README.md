@@ -49,6 +49,7 @@ uv run python -m site_walk web --port 8000
 | 登记问题 | `/app/items/new` | 修前照片、区域或待定位、责任人 |
 | 问题详情 | `/app/items/{item_id}` | 修前/修后并排、时间线、修复/复验/补位置、单条导出 |
 | 未结问题单 | `/app/report` | 一页交接、打印、CSV/Markdown |
+| AI 巡检复核 | `/app/review` | 判断能否交付、解释阻断、多步只读工具、生成交接单 |
 | AI 助手 | `/app/assistant` | 现场口述 → 字段候选，人工核对后回填 |
 | 设置 | `/app/settings`、`/app/settings/ai` | 本机称呼、模型 Base URL / 模型 / Key |
 | 帮助 | `/help` | 数据位置、409、照片与模型边界 |
@@ -66,6 +67,8 @@ uv run python -m site_walk web --port 8000
 
 设置页支持 OpenAI 兼容的 `/chat/completions`。保存只写加密设置，不发请求；用户主动点「测试连接」才发一次最小请求。Key 以 Fernet 密文本机保存，页面只显示末四位。
 
+**AI 巡检复核**（v0.1.5 新增）只做四件事：判断本次巡检能不能直接交付、解释阻断项和区域分布、规划 2–5 步只读工具、生成可编辑的四段交接单。模型拿到的是本机重算后的巡检日期、区域、问题编号、标题、等级、状态、责任人、位置线索、照片有无和工具返回；**不发送照片原图、照片文件名、现场描述全文、模型 Base URL、模型名、Key、设置文件或数据库路径**。判断有风险下限：高风险未结、复验退回、位置待确认任一存在，就不能写成「可直接交付」；有阻断时「交付前必须处理」段落强制用领域层动作覆盖。模型不能改问题状态、不能替人复验，导出和保存都走原流程。
+
 助手把现场原文整理为 `title / description / location_hint / category / severity / owner` 候选，每条都标「待确认」；分类和等级用白名单校验，位置、责任人和最终保存仍走原表单。未配置、鉴权失败、限流、超时或 JSON 不合法时保留原文，用户可手填继续；**未配置模型时不会用本地规则假装 AI**。真实模型连接待用户用自己的 Key 验证，CI 不请求第三方模型。
 
 ## 工程
@@ -81,14 +84,15 @@ uv run python scripts/capture_ui.py   # 需先启动 8014 端口
 uv run python scripts/export_examples.py
 ```
 
-本地结果：`33 passed`，语句覆盖率 `81.94%`；`ruff check` 与 `ruff format --check` 通过。CI 在 Python 3.12 上执行同样的 lint、测试、覆盖率门槛、空库迁移、v0.1.1 旧库迁移和 CLI smoke。
+本地结果：`39 passed`，语句覆盖率 `79.34%`；`ruff check`、`ruff format --check` 和包级 mypy 通过。CI 在 Python 3.12 上执行同样的 lint、测试、覆盖率门槛、空库迁移、v0.1.1 旧库迁移和 CLI smoke。
 
 ## 界面证据
 
-真实浏览器截图由 `scripts/capture_ui.py` 驱动 Microsoft Edge、按 CSS 视口截取，全部在 `assets/shots/`，共 21 张：
+真实浏览器截图由 `scripts/capture_ui.py` 驱动 Microsoft Edge、按 CSS 视口截取，全部在 `assets/shots/`，共 28 张：
 
 - 桌面 1440 / 1280：落地页、今日巡检、问题台账、B 区、SW-003/SW-006 详情、登记表单、未结问题单、AI 助手、设置、404、409 和表单校验。
 - 平板 768、手机 390 / 360：今日巡检、SW-003 详情、登记表单、设置。
+- AI 巡检复核 7 张：工作台入口、发送前确认、完整复核、保存后 revision 2、旧页面 409、冲突恢复 revision 4、手机 390；由 `scripts/capture_review_v015.py` 真实点击生成，45 项 DOM 检查全 true。
 - 409 和表单校验截图由脚本真实请求本地服务得到，不是静态拼图。
 
 ## 已知边界
@@ -96,6 +100,7 @@ uv run python scripts/export_examples.py
 - 本地单机版，无多用户登录与角色权限；身份与偏好存 `data/settings.json`。
 - 样例照片是合成图；真实项目需要上传自己的现场照片。
 - 无真实扫码/照片采集设备、真实打印机、真实弱网和真实客户试用；这些均未写成已完成。
+- AI 巡检复核只验证台账规则和本机快照；现场修复质量、照片真伪、隐蔽工程和未登记问题仍需人工复核。
 - 真实模型连接与用户自带 Key 的连通性待用户验证；CI 只用假模型验证字段校验和失败退路。
 
 ## 许可
@@ -106,4 +111,4 @@ MIT。
 
 Beatriz Heinbach · 邮箱 BeatrizHeinbach@outlook.com
 
-v0.1.4 修正署名、联系方式和 CI mypy；业务逻辑与 v0.1.3 相同，原有截图继续作为界面证据。
+v0.1.5 新增 AI 巡检复核（判断 / 解释 / 多步只读工具 / 交接单），新增 `walk_reviews` 迁移、45 项 UI 检查和 7 张复核截图；v0.1.4 的业务逻辑与原有截图保持不变。

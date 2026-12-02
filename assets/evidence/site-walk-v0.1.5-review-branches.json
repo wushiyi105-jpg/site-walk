@@ -1,0 +1,51 @@
+{
+  "version": "0.1.5",
+  "branches": {
+    "blocked-walk": {
+      "status": "blocked",
+      "severity": "high",
+      "steps": [
+        "walk_context",
+        "issues",
+        "issue_context",
+        "handover_basis",
+        "finish"
+      ],
+      "stop_reason": "finished",
+      "memo_sections": {
+        "当前巡检": true,
+        "交付前必须处理": true,
+        "交接给下一班": true,
+        "边界": true
+      },
+      "memo_has_action": true,
+      "memo_has_unsafe": false,
+      "checks": {
+        "five_steps": true,
+        "forced_high": true,
+        "has_four_sections": true
+      }
+    },
+    "clean-walk": {
+      "status": "clean",
+      "severity": "none",
+      "steps": [
+        "walk_context",
+        "finish"
+      ],
+      "stop_reason": "finished",
+      "memo_sections": {
+        "当前巡检": true,
+        "交付前必须处理": true,
+        "交接给下一班": true,
+        "边界": true
+      },
+      "memo_has_action": false,
+      "checks": {
+        "two_steps": true,
+        "severity_none": true,
+        "has_four_sections": true
+      }
+    }
+  }
+}

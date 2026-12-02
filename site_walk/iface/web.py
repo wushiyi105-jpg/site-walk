@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse, RedirectResponse
@@ -16,6 +17,7 @@ from site_walk.adapters.media import ImageError, prepare_upload, resolve_photo
 from site_walk.adapters.model_api import OpenAICompatibleClient
 from site_walk.app import service
 from site_walk.app.assistant import generate_draft
+from site_walk.app.review import ReviewError, build_context, review_markdown, run_review
 from site_walk.domain.export import item_row, unmatched_rows
 from site_walk.domain.walk import DomainError, validate_new_item
 from site_walk.iface.config import PRODUCT
@@ -123,6 +125,40 @@ def _discard_photo(photo: dict[str, Any] | None) -> None:
         path = ROOT / "data" / "uploads" / str(photo.get(key) or "")
         if path.is_file():
             path.unlink(missing_ok=True)
+
+
+REVIEW_KIND = "site-walk-review"
+
+
+def _review_error(code: str, message: str) -> dict[str, str]:
+    return {"code": code, "message": message}
+
+
+def _review_page(
+    rec: dict[str, Any],
+    *,
+    memo_title: str | None = None,
+    memo_body: str | None = None,
+    conflict: bool = False,
+    error: dict[str, str] | None = None,
+    notice: str = "",
+    revision: int | None = None,
+) -> dict[str, Any]:
+    review = rec["result"]
+    memo = dict(review.get("memo") or {})
+    if memo_title is not None:
+        memo["title"] = memo_title
+    if memo_body is not None:
+        memo["body"] = memo_body
+    return {
+        "rec": rec,
+        "review": review,
+        "memo": memo,
+        "revision": revision if revision is not None else int(review.get("revision", 1) or 1),
+        "conflict": conflict,
+        "error": error,
+        "notice": notice,
+    }
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -355,6 +391,218 @@ def export_unresolved_md():
         markdown,
         media_type="text/markdown; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="site-walk-unresolved.md"'},
+    )
+
+
+@app.get("/app/review", response_class=HTMLResponse)
+def review_consent(request: Request):
+    try:
+        snapshot = service.review_snapshot()
+        board = build_context(snapshot)
+    except (NotFound, ReviewError) as exc:
+        return PlainTextResponse(f"还没有可复核的巡检：{exc}", status_code=404)
+    return TEMPLATES.TemplateResponse(
+        request,
+        "review_consent.html",
+        _base_context(request, walk=snapshot["walk"], board=board, ai=settings_store.ai_view(), error=None),
+    )
+
+
+@app.post("/app/review")
+async def review_run(request: Request):
+    try:
+        snapshot = service.review_snapshot()
+        board = build_context(snapshot)
+    except (NotFound, ReviewError) as exc:
+        return PlainTextResponse(f"这次巡检不能做 AI 复核：{exc}", status_code=404)
+    form = await request.form()
+    if str(form.get("confirm_send") or "") != "yes":
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review_consent.html",
+            _base_context(
+                request,
+                walk=snapshot["walk"],
+                board=board,
+                ai=settings_store.ai_view(),
+                error=_review_error("not_confirmed", "没有确认发送范围；没有向模型发请求。"),
+            ),
+            status_code=400,
+        )
+    view = settings_store.ai_view()
+    if not view["configured"]:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review_consent.html",
+            _base_context(
+                request,
+                walk=snapshot["walk"],
+                board=board,
+                ai=view,
+                error=_review_error("not_configured", "尚未保存完整的模型地址、模型名和 Key；巡检台账没有变化。"),
+            ),
+            status_code=422,
+        )
+    try:
+        config = settings_store.ai_config()
+        if config is None:
+            raise ReviewError("模型 Key 无法读取；请重新录入。")
+        review = run_review(snapshot, build_model_client(config), model_label=config["model"])
+    except ModelError as exc:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review_consent.html",
+            _base_context(
+                request,
+                walk=snapshot["walk"],
+                board=board,
+                ai=view,
+                error=_review_error(exc.code, exc.message),
+            ),
+            status_code=422,
+        )
+    except (ReviewError, SettingsError) as exc:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review_consent.html",
+            _base_context(
+                request,
+                walk=snapshot["walk"],
+                board=board,
+                ai=view,
+                error=_review_error("review_error", str(exc)),
+            ),
+            status_code=422,
+        )
+    review_id = "walk-review-" + uuid4().hex[:10]
+    store.save_review(board["walk_id"], review, review_id)
+    return RedirectResponse(f"/app/reviews/{review_id}?created=1", status_code=303)
+
+
+@app.get("/app/reviews/{review_id}", response_class=HTMLResponse)
+def review_detail(request: Request, review_id: str):
+    rec = store.get_review(review_id)
+    if rec is None:
+        return PlainTextResponse("复核记录不存在", status_code=404)
+    return TEMPLATES.TemplateResponse(
+        request,
+        "review.html",
+        _review_page(
+            rec,
+            notice=(
+                "模型已完成复核。"
+                if request.query_params.get("created") == "1"
+                else "复核单已保存。"
+                if request.query_params.get("saved") == "1"
+                else ""
+            ),
+        ),
+    )
+
+
+@app.post("/app/reviews/{review_id}/memo")
+async def review_memo_save(request: Request, review_id: str):
+    rec = store.get_review(review_id)
+    if rec is None:
+        return PlainTextResponse("复核记录不存在", status_code=404)
+    form = await request.form()
+    title = str(form.get("memo_title") or "").strip()
+    body = str(form.get("memo_body") or "").strip()
+    try:
+        expected = int(str(form.get("expected_revision") or "0"))
+    except ValueError:
+        expected = 0
+    review = rec["result"]
+    current = int(rec.get("revision", 1) or 1)
+    if expected != current:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review.html",
+            _review_page(
+                rec,
+                memo_title=title,
+                memo_body=body,
+                conflict=True,
+                revision=current,
+                error=_review_error("revision_conflict", "这个页面已过期；已保留你这次输入，并回填当前版本号。"),
+            ),
+            status_code=409,
+        )
+    if not title or not body:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review.html",
+            _review_page(
+                rec,
+                memo_title=title,
+                memo_body=body,
+                error=_review_error("empty_memo", "复核单标题和正文都不能为空。"),
+            ),
+            status_code=400,
+        )
+    if len(title) > 160 or len(body) > 6000:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review.html",
+            _review_page(
+                rec,
+                memo_title=title[:160],
+                memo_body=body[:6000],
+                error=_review_error("memo_too_long", "复核单标题最多 160 字，正文最多 6000 字。"),
+            ),
+            status_code=400,
+        )
+    missing = [
+        heading for heading in ("当前巡检", "交付前必须处理", "交接给下一班", "边界") if f"## {heading}" not in body
+    ]
+    if missing:
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review.html",
+            _review_page(
+                rec,
+                memo_title=title,
+                memo_body=body,
+                error=_review_error("missing_sections", "复核单缺少段落：" + "、".join(missing)),
+            ),
+            status_code=400,
+        )
+    memo = dict(review.get("memo") or {})
+    memo["title"] = title
+    memo["body"] = body
+    memo["edited_at"] = datetime.now(timezone.utc).isoformat()
+    review["memo"] = memo
+    review["revision"] = current + 1
+    try:
+        store.update_review(review_id, review, current)
+    except RevisionConflict:
+        latest = store.get_review(review_id)
+        latest_revision = int((latest or {}).get("revision", current) or current)
+        return TEMPLATES.TemplateResponse(
+            request,
+            "review.html",
+            _review_page(
+                latest or rec,
+                memo_title=title,
+                memo_body=body,
+                conflict=True,
+                revision=latest_revision,
+                error=_review_error("revision_conflict", "复核单已被其他人更新；已保留你这次输入。"),
+            ),
+            status_code=409,
+        )
+    return RedirectResponse(f"/app/reviews/{review_id}?saved=1", status_code=303)
+
+
+@app.get("/app/reviews/{review_id}/export.md", response_class=PlainTextResponse)
+def review_export(review_id: str):
+    rec = store.get_review(review_id)
+    if rec is None:
+        return PlainTextResponse("复核记录不存在", status_code=404)
+    return PlainTextResponse(
+        review_markdown(rec["result"]),
+        media_type="text/markdown; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{review_id}.md"'},
     )
 
 

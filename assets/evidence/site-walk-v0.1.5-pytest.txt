@@ -1,0 +1,32 @@
+.......................................                                  [100%]
+- generated xml file: D:\agent-portfolio\_new24\site-walk\assets\evidence\site-walk-v0.1.5-local.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.9-final-0 _______________
+
+Name                                Stmts   Miss  Cover   Missing
+-----------------------------------------------------------------
+site_walk\__init__.py                   0      0   100%
+site_walk\__main__.py                  36     36     0%   3-67
+site_walk\adapters\__init__.py          0      0   100%
+site_walk\adapters\db.py              342     16    95%   455, 474, 489, 531-535, 544, 610, 630, 632, 660, 679, 690, 725, 755, 757
+site_walk\adapters\media.py            89      7    92%   45-46, 87-89, 95, 129
+site_walk\adapters\model_api.py       100     78    22%   20-26, 34-37, 40-42, 51-82, 85-105, 108-127, 130, 133, 141, 154, 161
+site_walk\app\__init__.py               0      0   100%
+site_walk\app\assistant.py             52     13    75%   31-35, 57-58, 70-72, 74-76
+site_walk\app\review.py               397     89    78%   149-152, 158-164, 170, 250, 255-256, 373, 376, 406, 408, 429, 431, 433, 444, 449, 451, 467, 474, 476, 478, 483-506, 520, 523-524, 541-543, 563-564, 597-598, 611, 613, 623-628, 651-653, 679, 681, 692-693, 697, 730-734, 753-763, 766-777, 859
+site_walk\app\service.py               93      7    92%   52-53, 61-62, 72, 188-189
+site_walk\domain\__init__.py            0      0   100%
+site_walk\domain\export.py             43      1    98%   101
+site_walk\domain\walk.py              114     11    90%   84, 86, 90, 93, 120, 122, 125, 157, 162, 192, 195
+site_walk\iface\__init__.py             0      0   100%
+site_walk\iface\config.py               2      0   100%
+site_walk\iface\settings_store.py     133     39    71%   19, 43, 45, 52-53, 56-57, 66-67, 74-75, 77, 87-88, 95-101, 112-115, 133-140, 168-173
+site_walk\iface\web.py                371     69    81%   123, 210, 239-241, 249, 266-290, 310, 315-317, 336-341, 359-362, 402-403, 416-417, 449, 451-465, 486, 507, 513-514, 532, 544, 559, 578-581, 601, 664-665, 683-702, 707-708, 718, 730, 742, 755
+site_walk\ports\__init__.py             0      0   100%
+site_walk\ports\model_client.py        15      0   100%
+site_walk\ports\store.py                4      4     0%   3-33
+-----------------------------------------------------------------
+TOTAL                                1791    370    79%
+Coverage XML written to file assets\evidence\site-walk-v0.1.5-coverage.xml
+Required test coverage of 75% reached. Total coverage: 79.34%
+39 passed, 24 warnings in 13.08s
