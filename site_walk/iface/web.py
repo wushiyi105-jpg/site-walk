@@ -533,6 +533,7 @@ def review_task_page(request: Request, task_id: str):
         return PlainTextResponse("复核任务不存在", status_code=404)
     return TEMPLATES.TemplateResponse(request, "review_task.html", {"task": state})
 
+
 @app.post("/app/review-tasks/{task_id}/advance")
 def review_task_advance(task_id: str):
     state = review_task.get_task(task_id)
@@ -562,6 +563,7 @@ def review_task_advance(task_id: str):
         return RedirectResponse(f"/app/reviews/{_save_completed_review(state)}?created=1", status_code=303)
     return RedirectResponse(f"/app/review-tasks/{task_id}", status_code=303)
 
+
 @app.post("/app/review-tasks/{task_id}/cancel")
 def review_task_cancel(task_id: str):
     state = review_task.get_task(task_id)
@@ -571,6 +573,7 @@ def review_task_cancel(task_id: str):
         except review_task.TaskConflict:
             pass
     return RedirectResponse(f"/app/review-tasks/{task_id}", status_code=303)
+
 
 @app.post("/app/review-tasks/{task_id}/reconfirm")
 def review_task_reconfirm(task_id: str, config_fingerprint: str = Form("")):
@@ -605,6 +608,7 @@ def review_task_resume(task_id: str):
         except review_task.TaskConflict:
             pass
     return review_task_advance(task_id)
+
 
 @app.get("/app/reviews/{review_id}", response_class=HTMLResponse)
 def review_detail(request: Request, review_id: str):
