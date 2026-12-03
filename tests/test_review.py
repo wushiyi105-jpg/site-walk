@@ -6,6 +6,12 @@ from site_walk.iface import web
 from site_walk.iface.settings_store import SettingsStore
 
 
+def _fp() -> str:
+    from site_walk.iface import web
+
+    return web.review_task.config_fingerprint(web.settings_store.ai_config() or {})
+
+
 class FakeReviewModel:
     def __init__(self, actions=None, judgment=None, memo=None):
         self.actions = list(actions or [])
@@ -176,7 +182,7 @@ def test_review_web_consent_requires_configured_model_and_confirmation(client, r
 
     called = []
     monkeypatch.setattr(web, "build_model_client", lambda config: called.append(config))
-    response = client.post("/app/review", data={"confirm_send": "yes"})
+    response = client.post("/app/review", data={"confirm_send": "yes", "config_fingerprint": _fp()})
     assert response.status_code == 422
     assert "尚未保存完整" in response.text
     assert called == []
@@ -199,7 +205,9 @@ def test_review_web_flow_saves_memo_and_returns_409_for_stale_page(client, revie
         ]
     )
     monkeypatch.setattr(web, "build_model_client", lambda config: model)
-    response = client.post("/app/review", data={"confirm_send": "yes"}, follow_redirects=False)
+    response = client.post(
+        "/app/review", data={"confirm_send": "yes", "config_fingerprint": _fp()}, follow_redirects=False
+    )
     assert response.status_code == 303
     location = response.headers["location"]
     assert location.startswith("/app/reviews/walk-review-")

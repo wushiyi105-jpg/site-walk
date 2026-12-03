@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parents[2]
 SETTINGS_PATH = ROOT / "data" / "settings.json"
 settings_store = SettingsStore(SETTINGS_PATH, default_unit="处")
 TEMPLATES = Jinja2Templates(directory=str(ROOT / "templates"))
+TEMPLATES.env.globals["config_fingerprint"] = (
+    lambda: review_task.config_fingerprint(settings_store.ai_config() or {})
+)
 TEMPLATES.env.globals["p"] = PRODUCT
 
 app = FastAPI(title=PRODUCT["name"])
@@ -476,6 +479,8 @@ async def review_run(request: Request):
         )
     try:
         config = settings_store.ai_config()
+        if config is None or str(form.get("config_fingerprint") or "") != review_task.config_fingerprint(config):
+            return PlainTextResponse("确认页已过期；请重新打开确认页后再发送。", status_code=409)
         if config is None:
             raise ReviewError("模型 Key 无法读取；请重新录入。")
         walk = snapshot["walk"]
@@ -578,6 +583,12 @@ def review_task_reconfirm(task_id: str):
 
 @app.post("/app/review-tasks/{task_id}/resume")
 def review_task_resume(task_id: str):
+    state = review_task.get_task(task_id)
+    if state is not None:
+        try:
+            review_task.resume_task(state)
+        except review_task.TaskConflict:
+            pass
     return review_task_advance(task_id)
 
 

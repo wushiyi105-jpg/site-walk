@@ -1,6 +1,6 @@
 [project]
 name = "site-walk"
-version = "0.1.6"
+version = "0.1.7"
 description = "现场巡检问题台：按区域登记、修前修后并排、复验退回和一页未结问题单。"
 readme = "README.md"
 requires-python = ">=3.10"
