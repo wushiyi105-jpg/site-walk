@@ -857,4 +857,3 @@ def build_model_client(config: dict[str, str]) -> ModelClient:
     return OpenAICompatibleClient(
         config["base_url"], config["model"], config["api_key"], ROOT / "prompts" / "site-walk_extract.md"
     )
-

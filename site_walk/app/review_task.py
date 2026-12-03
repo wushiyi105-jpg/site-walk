@@ -3,6 +3,7 @@
 一次请求只推进到下一次模型/工具调用；每次调用成功即落检查点。进程退出或
 请求中断后，重放已记录的结果、从第一个未完成调用继续，不重复执行已完成步骤。
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -45,11 +46,13 @@ def now() -> str:
 
 
 def config_fingerprint(config: dict[str, str]) -> str:
-    raw = "|".join([
-        config.get("base_url", "").strip(),
-        config.get("model", "").strip(),
-        hashlib.sha256(config.get("api_key", "").encode("utf-8")).hexdigest(),
-    ])
+    raw = "|".join(
+        [
+            config.get("base_url", "").strip(),
+            config.get("model", "").strip(),
+            hashlib.sha256(config.get("api_key", "").encode("utf-8")).hexdigest(),
+        ]
+    )
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
 
 
@@ -94,11 +97,15 @@ def create_task(state: dict[str, Any]) -> tuple[dict[str, Any], bool]:
         row = db.get(Record, state["task_id"])
         if row is not None and row.kind == TASK_KIND:
             return dict(row.result or {}), False
-        db.add(Record(
-            id=state["task_id"], kind=TASK_KIND, status=state["status"],
-            fields={"run_id": state["run_id"], "idempotency_key": state["idempotency_key"]},
-            result=state,
-        ))
+        db.add(
+            Record(
+                id=state["task_id"],
+                kind=TASK_KIND,
+                status=state["status"],
+                fields={"run_id": state["run_id"], "idempotency_key": state["idempotency_key"]},
+                result=state,
+            )
+        )
     return state, True
 
 
@@ -135,8 +142,9 @@ def cancel_task(state: dict[str, Any], expected: int) -> dict[str, Any]:
     return state
 
 
-def _replay(state: dict[str, Any], kind: str, call: Callable[[], Any], save: Callable[[], None],
-            model: bool = False) -> Any:
+def _replay(
+    state: dict[str, Any], kind: str, call: Callable[[], Any], save: Callable[[], None], model: bool = False
+) -> Any:
     if state["status"] != "running":
         raise TaskCancelled
     index = int(state.get("cursor", 0))
@@ -167,9 +175,7 @@ class _ReplayClient:
     def __getattr__(self, name: str) -> Any:
         attr = getattr(self._inner, name)
         if name in MODEL_METHODS:
-            return lambda *a, **k: _replay(
-                self._state, "model:" + name, lambda: attr(*a, **k), self._save, model=True
-            )
+            return lambda *a, **k: _replay(self._state, "model:" + name, lambda: attr(*a, **k), self._save, model=True)
         return attr
 
 
@@ -186,8 +192,14 @@ def _run(state: dict[str, Any], run: dict[str, Any], client: Any, save: Callable
         review_mod.execute_tool = real
 
 
-def drive(state: dict[str, Any], run: dict[str, Any], client: Any, config: dict[str, str],
-          checkpoint: Callable[[dict[str, Any], int], None], source_version: str = "") -> dict[str, Any]:
+def drive(
+    state: dict[str, Any],
+    run: dict[str, Any],
+    client: Any,
+    config: dict[str, str],
+    checkpoint: Callable[[dict[str, Any], int], None],
+    source_version: str = "",
+) -> dict[str, Any]:
     """把任务推到完成/暂停；返回最新状态。"""
     if state["status"] != "running":
         return state
@@ -250,5 +262,3 @@ __all__ = [
     "new_task",
     "save_task",
 ]
-
-
