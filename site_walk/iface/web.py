@@ -29,9 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SETTINGS_PATH = ROOT / "data" / "settings.json"
 settings_store = SettingsStore(SETTINGS_PATH, default_unit="处")
 TEMPLATES = Jinja2Templates(directory=str(ROOT / "templates"))
-TEMPLATES.env.globals["config_fingerprint"] = (
-    lambda: review_task.config_fingerprint(settings_store.ai_config() or {})
-)
+TEMPLATES.env.globals["config_fingerprint"] = lambda: review_task.config_fingerprint(settings_store.ai_config() or {})
 TEMPLATES.env.globals["p"] = PRODUCT
 
 app = FastAPI(title=PRODUCT["name"])
