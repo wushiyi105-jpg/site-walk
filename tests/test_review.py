@@ -242,3 +242,69 @@ def test_review_web_flow_saves_memo_and_returns_409_for_stale_page(client, revie
     assert "这个页面已过期" in stale.text
     assert "旧页面内容" in stale.text
     assert "当前版本：2" in stale.text
+
+
+class FeedbackModel(FakeReviewModel):
+    """同一次巡检里按上一步工具的真实返回值改选动作。"""
+
+    def __init__(self) -> None:
+        super().__init__(actions=[])
+
+    def plan_trace(self, context, history):
+        self.calls.append(("plan", len(history)))
+        last = history[-1]
+        if last["tool"] == "walk_context":
+            return {"action": "issues", "args": {}, "reason": "先读未结清单"}
+        if last["tool"] == "issues":
+            if last.get("error"):
+                return {"action": "finish", "args": {}, "reason": "未结清单读取失败，停止并请人工确认"}
+            blocking = last.get("result", {}).get("blocking_ids") or []
+            if blocking:
+                return {"action": "issue_context", "args": {"issue": blocking[0]}, "reason": "读到阻断项，核对第一条"}
+            return {"action": "handover_basis", "args": {}, "reason": "工具返回无阻断，改看交接规则"}
+        return {"action": "finish", "args": {}, "reason": "资料足够"}
+
+
+def test_same_planner_branches_on_controlled_tool_result(seeded, monkeypatch):
+    import site_walk.app.review as review_mod
+
+    data = snapshot()
+    real = review_mod.execute_tool
+    mode = {"value": "dirty"}
+
+    def controlled(name, args, context):
+        if name == "issues":
+            if mode["value"] == "error":
+                raise review_mod.ReviewError("未结清单暂时不可读")
+            if mode["value"] == "clean":
+                return {
+                    "issues": [],
+                    "count": 0,
+                    "blocking_count": 0,
+                    "blocking_ids": [],
+                    "rejected_ids": [],
+                    "fixed_ids": [],
+                    "unlocated_ids": [],
+                    "summary": "没有未结项。",
+                    "limits": "",
+                }
+        return real(name, args, context)
+
+    monkeypatch.setattr(review_mod, "execute_tool", controlled)
+    model = FeedbackModel()
+
+    dirty = run_review(data, model, "fake-model")
+    assert dirty["tool_trace"][1]["tool"] == "issues"
+    assert dirty["tool_trace"][2]["tool"] == "issue_context"
+    assert dirty["tool_trace"][2]["args"]["issue"] == dirty["tool_trace"][1]["result"]["blocking_ids"][0]
+
+    mode["value"] = "clean"
+    clean = run_review(data, model, "fake-model")
+    assert clean["tool_trace"][1]["result"]["blocking_ids"] == []
+    assert clean["tool_trace"][2]["tool"] == "handover_basis"
+
+    mode["value"] = "error"
+    failed = run_review(data, model, "fake-model")
+    assert "不可读" in failed["tool_trace"][1]["error"]
+    assert failed["tool_trace"][2]["tool"] == "finish"
+    assert "读取失败" in failed["tool_trace"][2]["summary"]
