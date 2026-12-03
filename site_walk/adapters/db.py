@@ -23,6 +23,19 @@ class Base(DeclarativeBase):
     pass
 
 
+class Record(Base):
+    """AI 复核任务检查点（review_tasks 表）。"""
+
+    __tablename__ = "review_tasks"
+    id: Mapped[str] = mapped_column(String(24), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(48), index=True)
+    status: Mapped[str] = mapped_column(String(16), default="ok")
+    fields: Mapped[dict[str, Any]] = mapped_column(JSON)
+    result: Mapped[dict[str, Any]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
 class Walk(Base):
     __tablename__ = "walks"
     id: Mapped[str] = mapped_column(String(24), primary_key=True)
